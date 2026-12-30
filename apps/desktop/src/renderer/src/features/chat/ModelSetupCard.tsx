@@ -139,7 +139,7 @@ export function ModelSetupCard(): React.JSX.Element {
         .sort((a, b) => (a.sponsor ? -1 : rank(a.id)) - (b.sponsor ? -1 : rank(b.id))),
     [providers]
   )
-  const sponsorPreset = presets.find((p) => p.sponsor)
+  const sponsorPresets = presets.filter((p) => p.sponsor)
   const otherPresets = presets.filter((p) => !p.sponsor)
 
   const chosen = pid === CUSTOM ? undefined : providers.find((p) => p.id === pid)
@@ -326,35 +326,38 @@ export function ModelSetupCard(): React.JSX.Element {
       {phase === 'pick' && (
         <>
           <div className="setup__hint">{t('chat.setup.intro')}</div>
-          {sponsorPreset && (
+          {sponsorPresets.length > 0 && (
             <>
-              <button
-                type="button"
-                className="setup__sponsor"
-                style={{ borderColor: `color-mix(in srgb, ${sponsorPreset.accent} 55%, var(--border))` }}
-                onClick={() => choose(sponsorPreset.id)}
-              >
-                {sponsorPreset.sponsor?.logo ? (
-                  <img className="setup__sponsor-logo" src={sponsorPreset.sponsor.logo} alt="" />
-                ) : (
-                  <span className="setup__sponsor-logo" style={{ background: sponsorPreset.accent }}>
-                    <Cloud size={20} aria-hidden="true" />
-                  </span>
-                )}
-                <span className="setup__sponsor-body">
-                  <span className="setup__sponsor-top">
-                    <span className="setup__sponsor-name">{sponsorPreset.name}</span>
-                    <span className="setup__sponsor-badge">
-                      <Star size={10} fill="currentColor" aria-hidden="true" />
-                      {sponsorPreset.sponsor?.badge}
+              {sponsorPresets.map((sp) => (
+                <button
+                  key={sp.id}
+                  type="button"
+                  className="setup__sponsor"
+                  style={{ borderColor: `color-mix(in srgb, ${sp.accent} 55%, var(--border))` }}
+                  onClick={() => choose(sp.id)}
+                >
+                  {sp.sponsor?.logo ? (
+                    <img className="setup__sponsor-logo" src={sp.sponsor.logo} alt="" />
+                  ) : (
+                    <span className="setup__sponsor-logo" style={{ background: sp.accent }}>
+                      <Cloud size={20} aria-hidden="true" />
+                    </span>
+                  )}
+                  <span className="setup__sponsor-body">
+                    <span className="setup__sponsor-top">
+                      <span className="setup__sponsor-name">{sp.name}</span>
+                      <span className="setup__sponsor-badge">
+                        <Star size={10} fill="currentColor" aria-hidden="true" />
+                        {sp.sponsor?.badge}
+                      </span>
+                    </span>
+                    <span className="setup__sponsor-desc">
+                      {sp.sponsor?.description || descOf(sp.id)}
                     </span>
                   </span>
-                  <span className="setup__sponsor-desc">
-                    {sponsorPreset.sponsor?.description || descOf(sponsorPreset.id)}
-                  </span>
-                </span>
-                <span className="setup__sponsor-go">{t('chat.setup.startSetup')}</span>
-              </button>
+                  <span className="setup__sponsor-go">{t('chat.setup.startSetup')}</span>
+                </button>
+              ))}
               <div className="setup__subhead">{t('chat.setup.otherProviders')}</div>
             </>
           )}

@@ -136,12 +136,12 @@ export function ModelSettings(): React.JSX.Element {
   const visibleProviders = providers
     .filter((p) => (p.purpose ?? 'llm') === 'llm' && (p.enabled || hasKey(p.id) || p.kind === 'custom'))
     .sort((a, b) => Number(!!b.sponsor) - Number(!!a.sponsor))
-  // 自定义服务商的「供应商」预设下拉：赞助商内置中转站同样排第一。
-  const sponsorPreset = providers.find((p) => p.sponsor)
-  const presetChoices = useMemo(
-    () => (sponsorPreset ? [sponsorPreset, ...providerPresets] : providerPresets),
-    [sponsorPreset]
-  )
+  // 自定义服务商的「供应商」预设下拉：赞助商内置中转站同样排最前（按配置顺序）。
+  // 只取官方赞助商预置：自定义服务商套用赞助商预置后会带上 sponsor 标记，不能把它自己也列进下拉。
+  const presetChoices = useMemo(() => {
+    const sponsors = providers.filter((p) => p.kind === 'official' && p.sponsor)
+    return sponsors.length ? [...sponsors, ...providerPresets] : providerPresets
+  }, [providers])
 
   const renderProviderRow = (p: (typeof providers)[number]): React.JSX.Element => {
     const isDecision = p.purpose === 'decision'

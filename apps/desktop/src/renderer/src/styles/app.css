@@ -2420,6 +2420,8 @@ img.setup__sponsor-logo {
 .setup__sponsor-desc {
   font-size: 12px;
   line-height: 1.45;
+  /* 固定占两行高度：短简介也撑满两行，多张赞助商卡片高度保持一致；最多显示两行。 */
+  min-height: calc(1.45em * 2);
   color: var(--fg-muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
